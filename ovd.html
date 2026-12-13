@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="sync.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Картотека ОВД</title>
+<style>
+  :root{
+    --paper: #efe9da;
+    --paper-line: #d9cfb8;
+    --ink: #2a2723;
+    --ink-soft: #6b6154;
+    --wood: #8b5e3c;
+    --c-mladshaya: #c1614f;
+    --c-srednyaya: #b98b2e;
+    --c-starshaya: #3e7a6e;
+    --c-podgot: #4b5a82;
+    --card-bg: #f8f4e9;
+    --shadow: 0 1px 0 rgba(42,39,35,0.06);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #f5efe0 0%, var(--paper) 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+
+  header.top{
+    padding:34px 20px 18px;
+    text-align:center;
+    border-bottom:1px solid var(--paper-line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
+  }
+
+  header.top .kicker{
+    font-size:12.5px;
+    letter-spacing:.04em;
+    color:var(--ink-soft);
+    margin:0 0 6px;
+  }
+
+  header.top h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:400;
+    font-size:clamp(26px,4.2vw,38px);
+    margin:0 0 8px;
+    letter-spacing:.01em;
+  }
+
+  header.top p.sub{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14.5px;
+  }
+
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 18px;
+  }
+
+  .drawer{
+    margin-top:22px;
+    background:var(--card-bg);
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    box-shadow:0 2px 10px rgba(42,39,35,0.06);
+    overflow:hidden;
+  }
+
+  .drawer-label{
+    background:linear-gradient(180deg,#efe4c9,#e6d9b8);
+    border-bottom:1px solid var(--paper-line);
+    padding:10px 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .drawer-label .pull{
+    width:34px;height:8px;border-radius:6px;
+    background:var(--wood);
+    opacity:.55;
+  }
+
+  .drawer-label input[type="search"]{
+    flex:1;
+    border:none;
+    background:transparent;
+    font-family:Georgia,serif;
+    font-size:17px;
+    color:var(--ink);
+    outline:none;
+    padding:4px 2px;
+  }
+  .drawer-label input[type="search"]::placeholder{color:#8a7f6c; font-style:italic;}
+
+  .facets{
+    padding:14px 16px 6px;
+  }
+
+  .facets-drawer{
+    border-bottom:1px solid var(--paper-line);
+  }
+  .facets-drawer summary{
+    cursor:pointer;
+    list-style:none;
+    padding:12px 16px;
+    font-size:14px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    user-select:none;
+  }
+  .facets-drawer summary::-webkit-details-marker{display:none;}
+  .facets-drawer summary:before{
+    content:"▸";
+    color:var(--wood);
+    font-size:12px;
+  }
+  .facets-drawer[open] summary:before{content:"▾";}
+  #activeFilterCount{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    background:#e9e1cc;
+    padding:1px 8px;
+    border-radius:10px;
+  }
+  #activeFilterCount:empty{display:none;}
+
+  .facet-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:8px 10px;
+    padding:8px 0;
+    border-bottom:1px dashed var(--paper-line);
+  }
+  .facet-row:last-child{border-bottom:none;}
+
+  .facet-row .flabel{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    min-width:96px;
+    padding-top:5px;
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+
+  .chip{
+    border:1px solid var(--paper-line);
+    background:#fffdf7;
+    color:var(--ink);
+    font-size:13px;
+    padding:5px 11px;
+    border-radius:16px;
+    cursor:pointer;
+    user-select:none;
+    transition:background .12s, border-color .12s, color .12s;
+    white-space:nowrap;
+  }
+  .chip:hover{border-color:#bcae8e;}
+  .chip.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:#fbf7ec;
+  }
+  .chip.active[data-group="младшая"]{background:var(--c-mladshaya);border-color:var(--c-mladshaya);}
+  .chip.active[data-group="средняя"]{background:var(--c-srednyaya);border-color:var(--c-srednyaya);}
+  .chip.active[data-group="старшая"]{background:var(--c-starshaya);border-color:var(--c-starshaya);}
+  .chip.active[data-group="подготовительная"]{background:var(--c-podgot);border-color:var(--c-podgot);}
+
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:12px 16px 16px;
+  }
+
+  .toolbar .count{font-size:13px;color:var(--ink-soft);}
+  .toolbar .reset{
+    font-size:13px;
+    color:var(--ink-soft);
+    background:none;
+    border:none;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:0;
+  }
+
+  select#sortSelect{
+    font-family:inherit;
+    font-size:13px;
+    padding:6px 10px;
+    border-radius:14px;
+    border:1px solid var(--paper-line);
+    background:#fffdf7;
+    color:var(--ink);
+  }
+
+  .grid{
+    margin-top:20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:16px;
+  }
+
+  .card{
+    position:relative;
+    background:var(--card-bg);
+    border:1px solid var(--paper-line);
+    border-radius:3px;
+    box-shadow:var(--shadow);
+    padding:16px 16px 14px;
+  }
+
+  .card .tab{
+    position:absolute;
+    top:-1px;
+    left:16px;
+    height:6px;
+    width:44px;
+    border-radius:0 0 3px 3px;
+  }
+  .tab.младшая{background:var(--c-mladshaya);}
+  .tab.средняя{background:var(--c-srednyaya);}
+  .tab.старшая{background:var(--c-starshaya);}
+  .tab.подготовительная{background:var(--c-podgot);}
+
+  .card .no{
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.03em;
+  }
+
+  .card h3{
+    font-family:Georgia,serif;
+    font-weight:400;
+    font-size:19px;
+    margin:6px 0 8px;
+    line-height:1.25;
+  }
+
+  .card .rule{
+    border-top:1px dashed var(--paper-line);
+    margin:0 0 10px;
+  }
+
+  .meta-line{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+    line-height:1.5;
+  }
+  .meta-line b{color:var(--ink);font-weight:600;}
+
+  .groups-list{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px;}
+  .glabel{
+    font-size:11.5px;
+    padding:2px 8px;
+    border-radius:10px;
+    color:#fff;
+  }
+
+  .qtags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+  .qtag{
+    font-size:11.5px;
+    padding:2px 8px;
+    border-radius:10px;
+    background:#e9e1cc;
+    color:var(--ink);
+  }
+
+  details.desc{margin-top:2px;}
+  details.desc summary{
+    cursor:pointer;
+    font-size:13px;
+    color:var(--wood);
+    list-style:none;
+  }
+  details.desc summary::-webkit-details-marker{display:none;}
+  details.desc summary:before{content:"▸ ";}
+  details.desc[open] summary:before{content:"▾ ";}
+  details.desc p{
+    font-size:13.5px;
+    line-height:1.55;
+    color:#3a3630;
+    margin:8px 0 0;
+  }
+
+  .rhyme{
+    margin:10px 0 0;
+    padding:9px 12px;
+    background:#f1e9d3;
+    border-left:2px solid var(--wood);
+    border-radius:0 2px 2px 0;
+  }
+  .rhyme .rlabel{
+    display:block;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .rhyme .rtext{
+    font-family:Georgia,serif;
+    font-style:italic;
+    font-size:13px;
+    line-height:1.6;
+    white-space:pre-line;
+    color:#3a3630;
+  }
+
+  .empty{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+
+  .card-actions{
+    display:flex;
+    gap:14px;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px dashed var(--paper-line);
+  }
+  .card-actions button{
+    font-family:inherit;
+    font-size:12.5px;
+    background:none;
+    border:none;
+    padding:0;
+    cursor:pointer;
+    color:var(--wood);
+    text-decoration:underline;
+  }
+  .card-actions button.danger{color:#a4453a;}
+
+  .badge{
+    display:inline-block;
+    font-size:10.5px;
+    padding:1px 7px;
+    border-radius:8px;
+    background:#e3ddc6;
+    color:var(--ink-soft);
+    margin-left:6px;
+    vertical-align:middle;
+  }
+
+  .addbar{
+    display:flex;
+    justify-content:flex-end;
+    margin:18px 0 -4px;
+  }
+  .btn-primary{
+    font-family:inherit;
+    font-size:13.5px;
+    background:var(--ink);
+    color:#fbf7ec;
+    border:none;
+    padding:9px 16px;
+    border-radius:18px;
+    cursor:pointer;
+  }
+  .btn-primary:hover{opacity:.9;}
+
+  .databar{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin:14px 0 0;
+    font-size:12.5px;
+  }
+  .databar button{
+    font-family:inherit;
+    font-size:12.5px;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    cursor:pointer;
+    padding:0;
+  }
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(30,27,22,0.45);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:24px 14px;
+    overflow-y:auto;
+    z-index:50;
+  }
+  .overlay.open{display:flex;}
+
+  .modal{
+    background:var(--card-bg);
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    max-width:560px;
+    width:100%;
+    padding:22px 22px 20px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.25);
+  }
+  .modal h2{
+    font-family:Georgia,serif;
+    font-weight:400;
+    font-size:20px;
+    margin:0 0 16px;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field input[type="text"], .field textarea, .field select{
+    width:100%;
+    font-family:inherit;
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    background:#fffdf7;
+    color:var(--ink);
+    resize:vertical;
+  }
+  .field textarea{min-height:64px;}
+  .checkrow{display:flex;flex-wrap:wrap;gap:12px;}
+  .checkrow label{
+    display:flex; align-items:center; gap:5px;
+    font-size:13px; color:var(--ink);
+  }
+  .inline2{display:flex; gap:10px; align-items:center;}
+  .inline2 input[type="text"]{flex:1;}
+
+  .tagpills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;}
+  .pill{
+    display:flex;align-items:center;gap:6px;
+    background:#e3ddc6;
+    border-radius:12px;
+    padding:3px 6px 3px 10px;
+    font-size:12.5px;
+  }
+  .pill button{
+    background:none;border:none;cursor:pointer;
+    color:var(--ink-soft);font-size:13px;line-height:1;
+    padding:0 2px;
+  }
+  .tag-add-row{display:flex; gap:6px;}
+  .tag-add-row input{flex:1;}
+  .tag-add-row button{
+    font-family:inherit;font-size:13px;
+    border:1px solid var(--paper-line);
+    background:#fffdf7;
+    border-radius:4px;
+    padding:6px 10px;
+    cursor:pointer;
+  }
+  .tag-suggest{
+    display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;
+  }
+  .tag-suggest span{
+    font-size:11.5px;
+    padding:2px 8px;
+    border-radius:10px;
+    border:1px dashed var(--paper-line);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tag-suggest span:hover{border-color:var(--wood);color:var(--ink);}
+
+  .modal-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px dashed var(--paper-line);
+  }
+  .modal-actions .right{display:flex;gap:10px;}
+  .btn-ghost{
+    font-family:inherit;font-size:13.5px;
+    background:none;border:1px solid var(--paper-line);
+    border-radius:18px; padding:8px 15px; cursor:pointer;
+    color:var(--ink);
+  }
+  .btn-danger{
+    font-family:inherit;font-size:13px;
+    background:none;border:none;
+    color:#a4453a; text-decoration:underline;
+    cursor:pointer; padding:0;
+  }
+  .field-hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px;}
+
+  @media (max-width:520px){
+    .facet-row{flex-direction:column;align-items:flex-start;}
+    .facet-row .flabel{min-width:auto;padding-top:0;}
+  }
+</style>
+
+</head>
+<body>
+
+<header class="top">
+  <p class="kicker">офлайн-справочник для воспитателя</p>
+  <h1>Картотека ОВД</h1>
+  <p class="sub">Основные виды движений — раздельные фильтры по виду движения, предмету, возрасту и направленности, с советами по организации</p>
+</header>
+
+<div class="wrap">
+
+  <div class="drawer">
+    <div class="drawer-label">
+      <div class="pull"></div>
+      <input type="search" id="searchInput" placeholder="искать упражнение по названию…">
+    </div>
+
+    <details class="facets-drawer">
+      <summary>Фильтры <span id="activeFilterCount"></span></summary>
+      <div class="facets">
+        <div class="facet-row">
+          <span class="flabel">Группа</span>
+          <div class="chips" id="f-group"></div>
+        </div>
+        <div class="facet-row">
+          <span class="flabel">Вид движения</span>
+          <div class="chips" id="f-category"></div>
+        </div>
+        <div class="facet-row">
+          <span class="flabel">Предмет</span>
+          <div class="chips" id="f-propcat"></div>
+        </div>
+        <div class="facet-row">
+          <span class="flabel">Направленность</span>
+          <div class="chips" id="f-quality"></div>
+        </div>
+      </div>
+    </details>
+
+    <div class="toolbar">
+      <span class="count" id="countLabel"></span>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="reset" id="resetBtn">сбросить фильтры</button>
+        <select id="sortSelect">
+          <option value="name">сортировать: по названию</option>
+          <option value="group">сортировать: по возрасту</option>
+          <option value="category">сортировать: по виду движения</option>
+          <option value="purpose">сортировать: по направленности</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="addbar">
+    <button class="btn-primary" id="addGameBtn">+ Добавить движение</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyMsg" style="display:none;">Ничего не найдено — попробуйте снять часть фильтров.</div>
+
+  <div class="databar">
+    <span id="storageStatus"></span>
+    <button id="exportBtn">экспорт резервной копии</button>
+    <button id="importBtn">импорт из файла</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none;">
+  </div>
+
+</div>
+
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Новое движение</h2>
+    <form id="gameForm">
+      <div class="field">
+        <label for="fName">Название</label>
+        <input type="text" id="fName" required>
+      </div>
+
+      <div class="field">
+        <label>Группа</label>
+        <div class="checkrow" id="fGroups"></div>
+      </div>
+
+      <div class="field">
+        <label for="fCategory">Вид движения</label>
+        <input type="text" id="fCategory" list="categoryList" placeholder="например: Бег, Прыжки, Метание и ловля…">
+        <datalist id="categoryList"></datalist>
+      </div>
+
+      <div class="field">
+        <label for="fPropCat">Предмет</label>
+        <input type="text" id="fPropCat" list="propcatList" placeholder="например: Мяч средний, Без предметов, Гимнастическая скамейка…">
+        <datalist id="propcatList"></datalist>
+      </div>
+
+      <div class="field">
+        <label>Направленность (что развивает)</label>
+        <div class="tagpills" id="qualityPills"></div>
+        <div class="tag-add-row">
+          <input type="text" id="qualityInput" placeholder="ввести новое качество и нажать «Добавить»">
+          <button type="button" id="qualityAddBtn">Добавить</button>
+        </div>
+        <div class="tag-suggest" id="qualitySuggest"></div>
+      </div>
+
+      <div class="field">
+        <div class="checkrow">
+          <label><input type="checkbox" id="fProps"> есть предметы</label>
+        </div>
+      </div>
+
+      <div class="field" id="propsNoteField" style="display:none;">
+        <label for="fPropsNote">Какие предметы</label>
+        <input type="text" id="fPropsNote" placeholder="например: мяч, кубики, обруч">
+      </div>
+
+      <div class="field">
+        <label for="fDesc">Техника выполнения и дозировка</label>
+        <textarea id="fDesc" required placeholder="И.п. ..., само движение ..., дозировка/дистанция/повторы по возрастам."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="fLevel">Уровень сложности (для конструктора конспектов: на первых неделях месяца берутся только базовые)</label>
+        <select id="fLevel">
+          <option value="base">базовое</option>
+          <option value="advanced">усложнённое</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fOrgTip">Совет по организации (необязательно)</label>
+        <textarea id="fOrgTip" placeholder="Способ организации (фронтальный/поточный/посменный/групповой), размер подгрупп, техника безопасности, подготовка инвентаря."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="deleteGameBtn" style="display:none;">Удалить</button>
+        <div class="right">
+          <button type="button" class="btn-ghost" id="cancelFormBtn">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const GROUP_COLORS = {
+  "младшая":"var(--c-mladshaya)",
+  "средняя":"var(--c-srednyaya)",
+  "старшая":"var(--c-starshaya)",
+  "подготовительная":"var(--c-podgot)"
+};
+const GROUP_ORDER = ["младшая","средняя","старшая","подготовительная"];
+
+const items = [
+{ name:"Ходьба обычная в колонне по одному", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие","Осанка"], props:false, propsNote:null,
+  desc:"Ходьба друг за другом в затылок, соблюдая дистанцию (вытянутая рука), спина прямая, смотреть вперёд. Дистанция 8–15 м в зависимости от возраста.",
+  orgTip:"Фронтальный способ: вся группа идёт одной колонной за воспитателем, который задаёт темп голосом или ударами в бубен." },
+
+{ name:"Ходьба на носках", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Осанка","Координация и равновесие"], props:false, propsNote:null,
+  desc:"Ходьба на носках, руки на поясе или вверх, спина прямая, смотреть перед собой (не под ноги). Дистанция 6–10 м.",
+  orgTip:"Фронтальный способ, часть общей вводной ходьбы; чередовать с обычной ходьбой каждые 5–6 шагов, чтобы не переутомлять стопу." },
+
+{ name:"Ходьба на пятках", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Осанка","Координация и равновесие"], props:false, propsNote:null,
+  desc:"Ходьба на пятках, носки приподняты, руки за спиной. Дистанция 6–8 м. Укрепляет мышцы голени.",
+  orgTip:"Фронтальный способ; проводится сразу после ходьбы на носках для контраста нагрузки на стопу." },
+
+{ name:"Ходьба с высоким подниманием колена", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие","Согласованность движений рук и ног"], props:false, propsNote:null,
+  desc:"Ходьба с подниманием согнутого колена (бедро параллельно полу), руки на поясе или работают в такт шагам. 15–20 секунд.",
+  orgTip:"Фронтальный способ как разминочное упражнение перед бегом; для младших — облегчённый вариант без требования параллели бедра." },
+
+{ name:"Ходьба приставным шагом боком", groups:["младшая","средняя","старшая"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"Ходьба боком приставным шагом, не скрещивая ноги, сначала в одну сторону, затем в другую. 6–8 м в каждую сторону.",
+  orgTip:"Фронтальный способ, шеренгой лицом в одну сторону, чтобы всем было видно направление движения." },
+
+{ name:"Ходьба «змейкой» между предметами", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Кегли", quality:["Координация и равновесие","Ловкость"], props:true, propsNote:"6–8 кеглей или кубиков",
+  desc:"Ходьба между расставленными в ряд предметами, огибая каждый, не задевая. Расстояние между предметами 40–50 см.",
+  orgTip:"Поточный способ: дети идут друг за другом с интервалом 2–3 м, чтобы не создавать затор на повороте." },
+
+{ name:"Ходьба с мешочком на голове", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Ходьба", propCategory:"Мешочки с песком", quality:["Осанка","Координация и равновесие"], props:true, propsNote:"мешочек с песком 150–200 г",
+  desc:"Ходьба с мешочком на голове, сохраняя прямую осанку, руки в стороны или на поясе. Дистанция 6–8 м.",
+  orgTip:"Поточный или посменный способ подгруппами по 4–5 человек — мешочков обычно меньше, чем детей в группе." },
+
+{ name:"Ходьба по ребристой (массажной) дорожке", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Массажная дорожка", quality:["Координация и равновесие"], props:true, propsNote:"ребристая или массажная дорожка",
+  desc:"Ходьба по дорожке с рельефной поверхностью босиком или в носках, стопа ставится полностью, шаг медленный. 3–4 м, 1–2 прохода.",
+  orgTip:"Поточный способ по одному; чаще используется как часть закаливающих процедур после сна, а не основного занятия." },
+
+{ name:"Ходьба с изменением темпа по сигналу", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие","Быстрота"], props:false, propsNote:null,
+  desc:"Ходьба в колонне, по сигналу (хлопок, слово) переход с обычного темпа на быстрый и обратно на медленный. 30–40 секунд.",
+  orgTip:"Фронтальный способ; сигналы подаёт воспитатель вразнобой, чтобы приучить реагировать быстро, а не по счёту." },
+
+{ name:"Ходьба в парах, держась за руки", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие","Согласованность движений рук и ног"], props:false, propsNote:null,
+  desc:"Ходьба парами, взявшись за руки, в одном темпе, не отставая и не забегая вперёд партнёра. Дистанция 8–10 м.",
+  orgTip:"Фронтальный способ; пары формировать заранее, чтобы не терять время на построение во время занятия." },
+
+{ name:"Бег врассыпную", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Быстрота","Координация и равновесие"], props:false, propsNote:null,
+  desc:"Свободный бег по всей площади зала, не наталкиваясь на других детей, естественные движения рук. 20–40 секунд.",
+  orgTip:"Фронтальный способ; перед стартом напомнить правило «смотрим, куда бежим», обязательно чередовать с ходьбой для отдыха." },
+
+{ name:"Бег в колонне по одному", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Быстрота","Ловкость"], props:false, propsNote:null,
+  desc:"Бег друг за другом с соблюдением дистанции, по прямой или по кругу зала, средний темп. 30 секунд – 1,5 минуты в зависимости от возраста.",
+  orgTip:"Фронтальный способ; для профилактики столкновений в кругу воспитатель стоит в центре и задаёт направление." },
+
+{ name:"Бег «змейкой» между предметами", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Кегли", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"6–8 кеглей или кубиков",
+  desc:"Бег между расставленными предметами змейкой, не задевая их, с сохранением равновесия на поворотах.",
+  orgTip:"Поточный способ, дети стартуют по одному с интервалом, следующий — когда предыдущий прошёл треть дистанции." },
+
+{ name:"Бег с ускорением и замедлением", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Быстрота","Выносливость"], props:false, propsNote:null,
+  desc:"Чередование бега в медленном и быстром темпе по сигналу воспитателя без остановки движения. 40 секунд – 1 минута.",
+  orgTip:"Фронтальный способ по кругу зала; хорошо использовать бубен — редкий стук соответствует медленному темпу, частый — быстрому." },
+
+{ name:"Бег с высоким подниманием бедра", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Быстрота","Согласованность движений рук и ног"], props:false, propsNote:null,
+  desc:"Бег на месте или с небольшим продвижением, высоко поднимая согнутое колено. 15–20 секунд, беговая техническая разминка.",
+  orgTip:"Фронтальный способ, короткими сериями по 10–15 секунд с паузами — упражнение интенсивное для этого возраста." },
+
+{ name:"Бег с захлёстом голени назад", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Без предметов", quality:["Быстрота","Согласованность движений рук и ног"], props:false, propsNote:null,
+  desc:"Бег на месте или с продвижением, стараясь пяткой достать до ягодицы. 15–20 секунд.",
+  orgTip:"Фронтальный способ как элемент беговой разминки; используется только в подготовительной группе, требует предварительного показа." },
+
+{ name:"Челночный бег", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Кегли", quality:["Быстрота","Ловкость"], props:true, propsNote:"2 кегли-ориентира на расстоянии 5–10 м",
+  desc:"Бег от одной отметки до другой и обратно с касанием предмета в конечной точке, несколько повторов подряд.",
+  orgTip:"Посменный способ по одному или парами наперегонки; обязательно ровное покрытие пола без риска поскользнуться на развороте." },
+
+{ name:"Бег с преодолением препятствий", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Полоса препятствий (смешанный инвентарь)", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"дуги, кубики, скамейка — по маршруту",
+  desc:"Бег по маршруту с чередованием подлезания под дугу, перепрыгивания через кубики, обегания кегль.",
+  orgTip:"Поточный способ, маршрут заранее размечен; следующий ребёнок стартует только когда предыдущий прошёл первое препятствие." },
+
+{ name:"Бег парами, держась за руки", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Координация и равновесие","Согласованность движений рук и ног"], props:false, propsNote:null,
+  desc:"Бег парами в одном темпе, не тянуть и не отставать от партнёра. 15–20 секунд.",
+  orgTip:"Фронтальный способ; пары держать одного роста для равного темпа бега." },
+
+{ name:"Непрерывный бег в медленном темпе", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Выносливость"], props:false, propsNote:null,
+  desc:"Равномерный бег в спокойном темпе без остановок. Старшая — 1–1,5 минуты, подготовительная — 1,5–2 минуты.",
+  orgTip:"Фронтальный способ по кругу зала или на улице; темп ниже, чем при обычном беге, следить за дыханием, не форсировать." },
+
+{ name:"Прыжки на двух ногах на месте", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Без предметов", quality:["Прыгучесть"], props:false, propsNote:null,
+  desc:"Лёгкие пружинистые прыжки на двух ногах на месте, руки на поясе или свободны. 2–3 серии по 6–10 прыжков с отдыхом.",
+  orgTip:"Фронтальный способ; следить, чтобы приземление было мягким, на носки с перекатом, без жёсткого удара пяткой." },
+
+{ name:"Прыжки с продвижением вперёд", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Без предметов", quality:["Прыгучесть","Координация и равновесие"], props:false, propsNote:null,
+  desc:"Прыжки на двух ногах с продвижением вперёд на 2–4 м, мягкое приземление на носки с перекатом на всю стопу.",
+  orgTip:"Поточный способ по одному или парами рядом, чтобы не мешать друг другу приземлением." },
+
+{ name:"Прыжки в длину с места", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Без предметов", quality:["Прыгучесть"], props:false, propsNote:null,
+  desc:"И.п. — ноги на ширине стопы, полуприсед, энергичный мах руками при отталкивании. Прыжок вперёд, мягкое приземление на обе ноги. 3–4 попытки.",
+  orgTip:"Посменный способ по одному, следующий прыгает после того, как предыдущий отошёл в сторону; для старших групп фиксировать личный результат." },
+
+{ name:"Прыжки в длину с разбега", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Без предметов", quality:["Прыгучесть","Быстрота"], props:false, propsNote:null,
+  desc:"Разбег 3–6 шагов, отталкивание одной ногой, мягкое приземление на обе ноги. Используется начиная со старшей группы.",
+  orgTip:"Посменный способ по одному, обязательна разметка места отталкивания и зоны безопасного приземления (мат или яма с песком)." },
+
+{ name:"Прыжки в высоту с места через шнур", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Шнур для прыжков в высоту", quality:["Прыгучесть"], props:true, propsNote:"шнур или невысокая планка",
+  desc:"Прыжок через невысоко натянутый шнур (5–20 см в зависимости от возраста) с места, мягкое приземление на обе ноги.",
+  orgTip:"Посменный способ, шнур держат двое взрослых или закреплён на стойках так, чтобы легко соскальзывал при задевании — исключить жёсткую фиксацию." },
+
+{ name:"Прыжки в высоту с разбега", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Шнур для прыжков в высоту", quality:["Прыгучесть","Быстрота"], props:true, propsNote:"шнур или планка на стойках",
+  desc:"Разбег 3–5 шагов, отталкивание одной ногой способом «согнув ноги», приземление на мат.",
+  orgTip:"Посменный способ строго по одному под контролем взрослого; обязателен мат в зоне приземления." },
+
+{ name:"Прыжки из обруча в обруч", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Обруч", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"5–6 обручей",
+  desc:"Обручи разложены на полу цепочкой. Прыжки на двух ногах из обруча в обруч, стараясь попадать точно внутрь, не задевая края.",
+  orgTip:"Поточный способ, обручи разложены заранее по числу подгрупп, чтобы несколько детей могли прыгать параллельно." },
+
+{ name:"Прыжки на одной ноге", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Без предметов", quality:["Прыгучесть","Координация и равновесие"], props:false, propsNote:null,
+  desc:"Прыжки на одной ноге на месте или с небольшим продвижением, 5–6 прыжков на каждой ноге поочерёдно.",
+  orgTip:"Фронтальный способ; для подготовительной группы можно усложнить — прыжки по прямой линии на разметке." },
+
+{ name:"Прыжки через скакалку", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Скакалка", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"скакалка индивидуальная",
+  desc:"Вращение скакалки вперёд с одновременным прыжком на двух ногах. Для начинающих — перешагивание через скакалку, лежащую на полу.",
+  orgTip:"Фронтальный способ, каждому ребёнку своя скакалка; отрабатывать сначала вращение без прыжка, затем соединять с прыжком." },
+
+{ name:"Прыжки через короткие предметы", groups:["средняя","старшая"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Кегли", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"5–6 кубиков или кегль в ряд",
+  desc:"Прыжки на двух ногах через ряд невысоких предметов, расставленных на расстоянии 40–50 см друг от друга, без остановки между прыжками.",
+  orgTip:"Поточный способ; предметы располагать по прямой линии, чтобы траектория прыжка была предсказуемой." },
+
+{ name:"Прокатывание мяча друг другу", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч средний", quality:["Меткость и глазомер"], props:true, propsNote:"мяч средний, по одному на пару",
+  desc:"Дети сидят или стоят напротив друг друга на расстоянии 1,5–2 м, прокатывают мяч по полу точно в руки партнёра.",
+  orgTip:"Групповой способ парами одновременно по всему залу; расставить пары так, чтобы траектории мячей не пересекались." },
+
+{ name:"Бросок мяча двумя руками от груди", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч средний", quality:["Меткость и глазомер","Сила рук и плечевого пояса"], props:true, propsNote:"мяч средний, по одному на пару",
+  desc:"И.п. — мяч у груди в обеих руках. Бросок партнёру вперёд от груди с небольшим шагом вперёд; партнёр ловит мяч, не прижимая к себе.",
+  orgTip:"Групповой способ парами; расстояние между парами не менее 1,5 м, чтобы броски не пересекались." },
+
+{ name:"Метание мешочка вдаль одной рукой", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мешочки с песком", quality:["Меткость и глазомер","Сила рук и плечевого пояса"], props:true, propsNote:"мешочек с песком, по одному на ребёнка",
+  desc:"И.п. — стоя боком по направлению броска, мешочек в отведённой назад руке. Бросок «из-за спины через плечо» с переносом веса на впередистоящую ногу. По 3–5 бросков каждой рукой.",
+  orgTip:"Посменный способ шеренгами по 5–6 человек: одна шеренга бросает, вторая в это время собирает мешочки на дальнем краю площадки — строго по команде, не раньше." },
+
+{ name:"Метание в горизонтальную цель", groups:["младшая","средняя","старшая"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мешочки с песком", quality:["Меткость и глазомер"], props:true, propsNote:"мешочки с песком, обруч-цель",
+  desc:"Цель (обруч) лежит на полу на расстоянии 2–3 м. Бросок мешочка сверху способом «из-за головы», стараясь попасть точно в цель.",
+  orgTip:"Посменный способ подгруппами по 4–5 человек у каждой цели — так снижается очередь ожидания и повышается моторная плотность." },
+
+{ name:"Метание в вертикальную цель", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч малый", quality:["Меткость и глазомер"], props:true, propsNote:"мяч малый или мешочки, щит-мишень",
+  desc:"Цель закреплена на стене на высоте 1,5–2 м. Бросок мяча или мешочка с расстояния 2–4 м, стараясь попасть в отмеченный круг.",
+  orgTip:"Посменный способ по одному или по двое у соседних мишеней; за спиной бросающих не должно быть детей — строгий контроль безопасной зоны." },
+
+{ name:"Отбивание мяча об пол одной рукой", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч средний", quality:["Меткость и глазомер","Координация и равновесие"], props:true, propsNote:"мяч средний, по одному на ребёнка",
+  desc:"Отбивание мяча об пол одной рукой на месте несколько раз подряд, кисть «накрывает» мяч сверху. В подготовительной группе — то же с продвижением вперёд.",
+  orgTip:"Фронтальный способ, каждому ребёнку свой мяч и достаточно личного пространства (около 1 м в каждую сторону)." },
+
+{ name:"Броски мяча в кольцо", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Метание и ловля", propCategory:"Кольца", quality:["Меткость и глазомер"], props:true, propsNote:"мяч малый, кольцо-мишень на стойке",
+  desc:"Бросок мяча снизу или от груди в кольцо на стойке (высота регулируется), с расстояния 1,5–2 м.",
+  orgTip:"Посменный способ по одному у каждой стойки; для увеличения моторной плотности организовать 2–3 стойки одновременно." },
+
+{ name:"Ловля мяча после подбрасывания", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч малый", quality:["Меткость и глазомер","Координация и равновесие"], props:true, propsNote:"мяч малый, по одному на ребёнка",
+  desc:"Подбросить мяч вверх невысоко и поймать двумя руками, не прижимая к груди. 4–6 повторов.",
+  orgTip:"Фронтальный способ; для младшей группы допустима ловля после отскока от пола, если ловля с лёта ещё не получается." },
+
+{ name:"Метание вдаль двумя руками из-за головы", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч большой", quality:["Меткость и глазомер","Сила рук и плечевого пояса"], props:true, propsNote:"мяч большой или набивной, лёгкий",
+  desc:"И.п. — мяч в двух руках за головой, ноги на ширине плеч. Резкий бросок вперёд-вверх двумя руками из-за головы.",
+  orgTip:"Посменный способ шеренгой лицом в одну сторону, интервал между детьми не менее 1,5 м, бросок только по общей команде." },
+
+{ name:"Перебрасывание мяча через шнур в парах", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч средний", quality:["Меткость и глазомер","Координация и равновесие"], props:true, propsNote:"мяч средний, шнур или сетка на стойках",
+  desc:"Пары стоят по разные стороны натянутого на уровне поднятых рук шнура, перебрасывают мяч друг другу двумя руками.",
+  orgTip:"Групповой способ, несколько пар одновременно вдоль общего шнура — экономит время по сравнению с одной сеткой на всех." },
+
+{ name:"Ползание на четвереньках по прямой", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Без предметов", quality:["Координация и равновесие","Ловкость"], props:false, propsNote:null,
+  desc:"Ползание на четвереньках, опираясь на ладони и колени, по прямой линии на расстояние 3–5 м.",
+  orgTip:"Поточный способ, дети стартуют по одному с интервалом 2 м, чтобы не наступить друг другу на руки." },
+
+{ name:"Подлезание под дугу", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Дуга для подлезания", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"дуга или обруч, высота 40–50 см",
+  desc:"Подлезание под дугу правым и левым боком, не касаясь руками пола и не задевая дугу спиной.",
+  orgTip:"Поточный способ; 2–3 дуги на разных станциях позволяют группе не скапливаться в очередь." },
+
+{ name:"Подлезание под шнур боком", groups:["средняя","старшая"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Шнур для подлезания", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"шнур, натянутый на высоте 40–50 см",
+  desc:"Подлезание под натянутый шнур боком, не задевая его, не касаясь руками пола (усложнённый вариант дуги).",
+  orgTip:"Поточный способ; шнур закреплён так, чтобы соскальзывать при задевании, а не травмировать ребёнка." },
+
+{ name:"Пролезание в обруч", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Обруч", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"обруч, удерживается вертикально",
+  desc:"Обруч удерживается вертикально на полу или в руках взрослого. Ребёнок пролезает сквозь него, не задевая края, группируясь телом.",
+  orgTip:"Посменный способ, обруч удерживает взрослый или старший ребёнок под присмотром — самостоятельная фиксация обруча детьми не рекомендуется." },
+
+{ name:"Лазание по гимнастической стенке", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Гимнастическая стенка", quality:["Ловкость","Сила рук и плечевого пояса"], props:true, propsNote:"гимнастическая стенка",
+  desc:"Лазание вверх-вниз произвольным способом, руки и ноги переставляются одновременно или приставным шагом.",
+  orgTip:"Посменный способ строго по одному пролёту, обязательна страховка взрослого рядом со стенкой на всё время выполнения." },
+
+{ name:"Лазание по гимнастической стенке с переходом на соседний пролёт", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Гимнастическая стенка", quality:["Ловкость","Сила рук и плечевого пояса","Смелость и уверенность в движении"], props:true, propsNote:"гимнастическая стенка",
+  desc:"Подъём по одному пролёту, переход приставным шагом на соседний пролёт на одной и той же высоте, спуск по нему вниз.",
+  orgTip:"Посменный способ строго по одному, обязательна страховка взрослого именно в момент перехода между пролётами — это самый рискованный этап." },
+
+{ name:"Ползание по скамейке на четвереньках", groups:["средняя","старшая"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие","Ловкость"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ползание по гимнастической скамейке на четвереньках, опираясь ладонями и коленями, сохраняя равновесие на ограниченной опоре.",
+  orgTip:"Поточный способ по одному; воспитатель стоит сбоку у скамейки, готовый подстраховать при потере равновесия." },
+
+{ name:"Ползание «по-медвежьи»", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Без предметов", quality:["Сила рук и плечевого пояса","Ловкость"], props:false, propsNote:null,
+  desc:"Ползание с опорой на ладони и стопы (ноги не сгибать в коленях полностью), продвижение вперёд на расстояние 3–4 м.",
+  orgTip:"Поточный способ; движение непривычное и утомительное — ограничивать одной короткой дистанцией без повторов подряд." },
+
+{ name:"Ползание на четвереньках, подталкивая мяч головой", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Мяч малый", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"мяч малый",
+  desc:"Ползание на четвереньках, подталкивая мяч головой перед собой по прямой линии, не теряя его из виду.",
+  orgTip:"Поточный способ; усложнённый вариант для хорошо подготовленных детей, дистанция короткая — 3 м." },
+
+{ name:"Пролезание между рейками лестницы приставным шагом", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Гимнастическая стенка", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"гимнастическая стенка, лестница, лежащая наклонно",
+  desc:"Наклонная лестница опирается на гимнастическую стенку. Пролезание между рейками приставным шагом, придерживаясь руками.",
+  orgTip:"Посменный способ строго по одному под непосредственным контролем взрослого — усложнённое упражнение только для хорошо подготовленных детей." },
+
+{ name:"Ходьба по гимнастической скамейке", groups:["младшая","средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ходьба по скамейке, руки в стороны для сохранения равновесия, смотреть немного вперёд, а не под ноги.",
+  orgTip:"Поточный способ по одному, воспитатель стоит у конца скамейки для подстраховки схода." },
+
+{ name:"Ходьба по скамейке с перешагиванием предметов", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие","Ловкость"], props:true, propsNote:"гимнастическая скамейка, кубики",
+  desc:"Ходьба по скамейке с перешагиванием через кубики, расставленные через 40–50 см, сохраняя равновесие на узкой опоре.",
+  orgTip:"Поточный способ по одному; кубики закреплять или использовать устойчивые, чтобы не сбивались при случайном задевании." },
+
+{ name:"Ходьба по скамейке с мешочком на голове", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Мешочки с песком", quality:["Координация и равновесие","Осанка"], props:true, propsNote:"гимнастическая скамейка, мешочек с песком",
+  desc:"Ходьба по скамейке с мешочком на голове, руки в стороны, спина прямая. Усложнённый вариант обычной ходьбы по скамейке.",
+  orgTip:"Поточный способ по одному; если мешочек падает — ребёнок останавливается, поднимает его без схода со скамейки, если возможно, и продолжает." },
+
+{ name:"Ходьба по канату приставным шагом", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Канат для равновесия", quality:["Координация и равновесие"], props:true, propsNote:"канат или толстый шнур на полу",
+  desc:"Ходьба приставным шагом боком по канату, лежащему на полу, стопы ставятся вдоль каната, руки в стороны.",
+  orgTip:"Поточный способ; канат должен лежать ровно, без узлов и перекручиваний по всей длине." },
+
+{ name:"Ходьба по наклонной доске", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Наклонная доска", quality:["Координация и равновесие"], props:true, propsNote:"наклонная доска, один конец приподнят",
+  desc:"Ходьба вверх и вниз по доске, один конец которой приподнят (на гимнастическую стенку или скамейку).",
+  orgTip:"Посменный способ по одному, обязательна страховка взрослого у нижнего конца доски и мат внизу на случай соскальзывания." },
+
+{ name:"Стойка на одной ноге", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"И.п. — стоя, руки на поясе. Поднять одну ногу, согнутую в колене, удержать равновесие несколько секунд, опустить, сменить ногу.",
+  orgTip:"Фронтальный способ; для подготовительной группы усложнить — с закрытыми глазами или руками в стороны." },
+
+{ name:"Ходьба по скамейке с поворотом кругом на середине", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие","Смелость и уверенность в движении"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ходьба по скамейке, на середине — остановка, поворот кругом переступанием, продолжение ходьбы в обратном направлении.",
+  orgTip:"Поточный способ по одному; предварительно отработать поворот кругом стоя на полу, прежде чем выполнять его на скамейке." },
+
+{ name:"Перешагивание через кубики по прямой линии", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Кегли", quality:["Координация и равновесие","Ловкость"], props:true, propsNote:"5–6 кубиков в ряд",
+  desc:"Ходьба по прямой линии с перешагиванием через невысокие кубики, расставленные через 30–40 см.",
+  orgTip:"Поточный способ; для младшей группы расстояние между предметами делать больше, чтобы шаг был свободным, без семенения." },
+
+{ name:"Ходьба по узкой дорожке", groups:["младшая"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"Ходьба по дорожке шириной 20–25 см (обозначена шнурами или линиями на полу), не наступая за края. Дистанция 3–4 м.",
+  orgTip:"Фронтальный или поточный способ; для самых маленьких можно держать ребёнка за руку при первых попытках." },
+
+{ name:"Кружение на месте с последующей ходьбой по прямой", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"Кружение на месте (3–4 оборота), остановка, затем ходьба по прямой линии, стараясь не отклоняться в сторону.",
+  orgTip:"Посменный способ по одному на свободном пространстве без мебели и других детей рядом — после кружения возможна временная потеря равновесия." },
+
+{ name:"Ходьба скрестным шагом", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие","Ловкость"], props:false, propsNote:null,
+  desc:"Ходьба приставным шагом, но с попеременным заступанием одной ноги впереди другой (скрестно), сохраняя равновесие и плавность движения.",
+  orgTip:"Фронтальный способ; отрабатывать сначала на месте, затем с продвижением — движение непривычное и требует времени на освоение." },
+
+{ name:"Ходьба спиной вперёд", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие","Пространственная ориентировка"], props:false, propsNote:null,
+  desc:"Несколько шагов спиной вперёд по прямой линии под контролем взрослого, с сохранением направления и без поворота головы.",
+  orgTip:"Поточный способ на свободном пространстве без препятствий сзади; обязательно словесно направлять ребёнка («ещё два шага»)." },
+
+{ name:"Ходьба гусиным шагом", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Ходьба", propCategory:"Без предметов", quality:["Сила и выносливость ног"], props:false, propsNote:null,
+  desc:"Ходьба в глубоком приседе, руки на коленях или на поясе, небольшими шажками вперёд.",
+  orgTip:"Короткие дистанции (3–4 м) — движение интенсивное для мышц ног, не злоупотреблять повторами." },
+
+{ name:"Ходьба с изменением положения рук", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"Ходьба в колонне с чередованием положения рук по сигналу — на поясе, в стороны, вверх, за спиной.",
+  orgTip:"Фронтальный способ; начинать с двух положений, постепенно добавляя варианты." },
+
+{ name:"Ходьба по кругу, держась за руки, в разном темпе", groups:["младшая"], type:"ОВД", level:"base", category:"Ходьба", propCategory:"Без предметов", quality:["Согласованность движений в группе"], props:false, propsNote:null,
+  desc:"Хоровод — ходьба по кругу, держась за руки, с чередованием быстрого и медленного темпа по сигналу педагога.",
+  orgTip:"Фронтальный способ, хорошо сочетается с музыкальным сопровождением." },
+
+{ name:"Бег стайкой за педагогом", groups:["младшая"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Быстрота","Согласованность движений в группе"], props:false, propsNote:null,
+  desc:"Свободный бег вслед за педагогом по залу, не растягиваясь и не отставая, с изменением направления вместе с ведущим.",
+  orgTip:"Фронтальный способ — самый первый, базовый вариант бега для этого возраста, до освоения самостоятельного бега врассыпную." },
+
+{ name:"Бег с остановкой по сигналу", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Реакция на сигнал","Внимание"], props:false, propsNote:null,
+  desc:"Бег врассыпную, на сигнал (хлопок, свисток) — резкая остановка и замирание на месте.",
+  orgTip:"Фронтальный способ; хорошо использовать как переход между активной и спокойной частью разминки." },
+
+{ name:"Бег с изменением направления по сигналу", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Реакция на сигнал","Ловкость"], props:false, propsNote:null,
+  desc:"Бег врассыпную, на сигнал — резкая смена направления движения на противоположное, без остановки.",
+  orgTip:"Фронтальный способ, достаточно свободного пространства, чтобы дети не сталкивались при развороте." },
+
+{ name:"Бег на скорость с фиксацией времени", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Без предметов", quality:["Быстрота"], props:false, propsNote:null,
+  desc:"Бег на короткую дистанцию (20–30 м) с максимальной скоростью, результат засекается по секундомеру для отслеживания личной динамики.",
+  orgTip:"Посменный способ по одному-двое; не превращать в постоянное соревнование между детьми — сравнивать только с собственным предыдущим результатом." },
+
+{ name:"Бег спиной вперёд", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Без предметов", quality:["Координация и равновесие","Быстрота"], props:false, propsNote:null,
+  desc:"Бег спиной вперёд на небольшое расстояние (3–5 м) под контролем взрослого, сохраняя направление.",
+  orgTip:"Посменный способ на свободном, хорошо просматриваемом пространстве; обязательна словесная подсказка направления." },
+
+{ name:"Прыжки через линию (вперёд-назад)", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Без предметов", quality:["Прыгучесть"], props:false, propsNote:null,
+  desc:"Прыжки на двух ногах через начерченную на полу линию или положенный шнур, вперёд и обратно, несколько раз подряд.",
+  orgTip:"Фронтальный способ, самый доступный вариант прыжка через препятствие для этого возраста." },
+
+{ name:"Спрыгивание с невысокого предмета", groups:["младшая","средняя","старшая"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Возвышение (куб, скамейка)", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"куб или невысокая скамейка, высота 15–30 см",
+  desc:"Спрыгивание с невысокого устойчивого предмета вперёд, мягкое приземление на обе ноги с сгибанием колен.",
+  orgTip:"Посменный способ по одному, обязательна страховка взрослого и мат в зоне приземления для младшей группы." },
+
+{ name:"Прыжки боком через шнур", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Шнур для прыжков в высоту", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"шнур на полу",
+  desc:"Прыжки на двух ногах боком через шнур, лежащий на полу, с продвижением вдоль него.",
+  orgTip:"Поточный способ; следить, чтобы приземление было точно по одну и другую сторону шнура, а не поверх него." },
+
+{ name:"Прыжки с мешочком, зажатым между коленями", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Мешочки с песком", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"мешочек с песком",
+  desc:"Прыжки на двух ногах с продвижением вперёд, удерживая мешочек, зажатый между коленями, не роняя его.",
+  orgTip:"Фронтальный способ; хорошее упражнение на координацию — требует более собранных, аккуратных прыжков, чем обычно." },
+
+{ name:"Прыжки вверх с касанием предмета", groups:["средняя","старшая","подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Подвешенный ориентир", quality:["Прыгучесть"], props:true, propsNote:"подвешенный предмет (колокольчик, лента) на достижимой высоте",
+  desc:"Прыжок вверх с места, стараясь достать или коснуться рукой подвешенного предмета над головой.",
+  orgTip:"Посменный способ по одному-двое; высоту подвеса регулировать индивидуально, чтобы предмет был труднодостижим, но не недосягаем." },
+
+{ name:"Метание в даль поочерёдно правой и левой рукой", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мешочки с песком", quality:["Меткость и глазомер"], props:true, propsNote:"мешочек с песком",
+  desc:"Бросок мешочка вдаль сначала правой, затем левой рукой, без требования дальности — акцент на правильном движении руки.",
+  orgTip:"Фронтальный способ; для этого возраста важнее освоить сам замах и бросок, чем результат по дальности." },
+
+{ name:"Ловля мяча от педагога с близкого расстояния", groups:["младшая"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч малый", quality:["Меткость и глазомер","Координация и равновесие"], props:true, propsNote:"мяч малый",
+  desc:"Педагог бросает мяч ребёнку с расстояния 1–1,5 м, ребёнок ловит его двумя руками, прижимая к груди при необходимости.",
+  orgTip:"Индивидуальный или посменный способ — на этом возрастном этапе ловля ещё формируется, лучше отрабатывать не в общей группе, а по очереди." },
+
+{ name:"Бросок мешочка вдаль двумя руками из-за головы", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мешочки с песком", quality:["Сила рук и плечевого пояса"], props:true, propsNote:"мешочек с песком",
+  desc:"И.п. — мешочек двумя руками за головой. Бросок вперёд-вверх двумя руками, разгибая руки и слегка прогибаясь.",
+  orgTip:"Фронтальный способ, достаточная дистанция между детьми, чтобы мешочки не попадали в соседей." },
+
+{ name:"Метание в движущуюся цель", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Метание и ловля", propCategory:"Обруч", quality:["Меткость и глазомер"], props:true, propsNote:"мешочки с песком, катящийся обруч",
+  desc:"Один ребёнок катит обруч, другой старается попасть в него мешочком с песком на ходу.",
+  orgTip:"Работа в парах по очереди; усложнённый вариант метания, вводится только после уверенного попадания в неподвижную цель." },
+
+{ name:"Переброска мяча в шеренгах", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Метание и ловля", propCategory:"Мяч средний", quality:["Меткость и глазомер","Взаимодействие в команде"], props:true, propsNote:"несколько мячей средних",
+  desc:"Две шеренги детей стоят друг напротив друга на расстоянии 2–3 м и перебрасывают мячи по цепочке, стараясь не ронять.",
+  orgTip:"Групповой способ, хорошо подходит для увеличения моторной плотности — задействованы все дети одновременно, а не по одному." },
+
+{ name:"Ползание по-пластунски", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Без предметов", quality:["Сила рук и плечевого пояса","Ловкость"], props:false, propsNote:null,
+  desc:"Ползание на животе с опорой на предплечья, подтягивая тело вперёд без помощи коленей, по прямой линии на 3–4 м.",
+  orgTip:"Поточный способ на мягком покрытии (мат или ковровое покрытие); движение непривычное, ограничивать короткой дистанцией." },
+
+{ name:"Ползание змейкой между предметами", groups:["средняя","старшая"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Кегли", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"4–5 кеглей или кубиков",
+  desc:"Ползание на четвереньках змейкой между расставленными предметами, не задевая их.",
+  orgTip:"Поточный способ, дети стартуют по одному с интервалом, чтобы не мешать друг другу на поворотах." },
+
+{ name:"Подлезание под дугу, группируясь", groups:["младшая","средняя"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Дуга для подлезания", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"дуга, высота 40–50 см",
+  desc:"Подлезание под дугу без опоры на руки, в глубоком приседе, группируясь всем телом, не задевая дугу спиной.",
+  orgTip:"Поточный способ; усложнённый вариант обычного подлезания — вводится после уверенного освоения базового варианта на четвереньках." },
+
+{ name:"Лазание по гимнастической стенке разноимённым способом", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Гимнастическая стенка", quality:["Ловкость","Сила рук и плечевого пояса","Координация и равновесие"], props:true, propsNote:"гимнастическая стенка",
+  desc:"Подъём по стенке, переставляя одновременно разноимённые руку и ногу (правая рука — левая нога), а не одноимённые.",
+  orgTip:"Посменный способ строго по одному, обязательна страховка взрослого — более сложная координация, чем обычное лазание." },
+
+{ name:"Пролезание в обруч поочерёдно ногами вперёд", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Обруч", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"обруч",
+  desc:"Обруч удерживается вертикально; ребёнок пролезает в него, поочерёдно просовывая сначала одну ногу, затем корпус и другую ногу, а не запрыгивая сразу двумя ногами.",
+  orgTip:"Посменный способ, обруч удерживает взрослый; усложнённый вариант обычного пролезания." },
+
+{ name:"Ходьба по скамейке с поддержкой педагога", groups:["младшая"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ходьба по скамейке, держась за руку взрослого или используя лёгкую поддержку, с постепенным переходом к самостоятельному выполнению.",
+  orgTip:"Индивидуальный способ — базовый, самый первый вариант знакомства со скамейкой для этого возраста." },
+
+{ name:"Стойка на одной ноге с опорой", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"И.п. — стоя, держась одной рукой за опору (стул, стенку). Поднять свободную ногу, согнутую в колене, удержать несколько секунд.",
+  orgTip:"Фронтальный способ у опоры; облегчённый вариант перед стойкой на одной ноге без опоры." },
+
+{ name:"Ходьба по доске, лежащей на полу", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Равновесие", propCategory:"Наклонная доска", quality:["Координация и равновесие"], props:true, propsNote:"доска, лежащая ровно на полу",
+  desc:"Ходьба по доске шириной 20–25 см, лежащей прямо на полу (без приподнятого края), сохраняя равновесие.",
+  orgTip:"Фронтальный или поточный способ; предшествующий этап перед наклонной доской." },
+
+{ name:"Ходьба на носках по узкой дорожке", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Без предметов", quality:["Координация и равновесие","Осанка"], props:false, propsNote:null,
+  desc:"Ходьба на носках по дорожке шириной 15–20 см, сохраняя прямую осанку и не наступая за края.",
+  orgTip:"Поточный способ; усложнённый вариант обычной ходьбы по узкой дорожке за счёт подъёма на носки." },
+
+{ name:"Стойка на носках с закрытыми глазами", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Без предметов", quality:["Координация и равновесие"], props:false, propsNote:null,
+  desc:"И.п. — стоя, руки на поясе. Подняться на носки, закрыть глаза, удержать равновесие несколько секунд.",
+  orgTip:"Фронтальный способ, страховать словесно («если качает — открой глаза»); координация без зрительного контроля — сложное умение, вводится только в подготовительной группе." },
+
+{ name:"Ходьба по скамейке приставным шагом боком", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ходьба боком приставным шагом по скамейке, не скрещивая ноги, руки в стороны для сохранения равновесия.",
+  orgTip:"Поточный способ по одному; сложнее обычной ходьбы вперёд за счёт бокового смещения центра тяжести — вводить после уверенного освоения прямой ходьбы." },
+
+{ name:"Ходьба по скамейке с предметом на вытянутых руках", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие","Осанка"], props:true, propsNote:"гимнастическая скамейка, мяч или кубик",
+  desc:"Ходьба по скамейке с мячом или кубиком, удерживаемым на вытянутых вперёд руках, не опуская и не прижимая предмет к себе.",
+  orgTip:"Поточный способ по одному; руки, занятые предметом, не могут помогать балансировать — усложнённый вариант обычной ходьбы по скамейке." },
+
+{ name:"Ходьба по скамейке спиной вперёд", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие","Пространственная ориентировка"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ходьба по скамейке спиной вперёд небольшими приставными шагами, под контролем и словесной подсказкой взрослого.",
+  orgTip:"Посменный способ строго по одному, обязательна страховка взрослого рядом со скамейкой на всём протяжении движения." },
+
+{ name:"Ходьба по скамейке с хлопком под коленом на каждом шаге", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Равновесие", propCategory:"Гимнастическая скамейка", quality:["Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Ходьба по скамейке, на каждом шаге поднимая колено и делая хлопок в ладоши под ним, не теряя равновесия.",
+  orgTip:"Поточный способ по одному; движение совмещает равновесие и координацию — вводить только после уверенного освоения обычной ходьбы по скамейке." },
+
+{ name:"Перелезание через скамейку", groups:["младшая","средняя"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Гимнастическая скамейка", quality:["Ловкость","Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Подойти к скамейке, опереться руками и, перенося ноги поочерёдно, перелезть через неё на другую сторону.",
+  orgTip:"Поточный способ по одному; страховка взрослого рядом со скамейкой, особенно в младшей группе." },
+
+{ name:"Ползание по скамейке на животе, подтягиваясь руками", groups:["старшая","подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Гимнастическая скамейка", quality:["Сила рук и плечевого пояса","Ловкость"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Лечь на скамейку животом вниз, продвигаться вперёд, подтягиваясь руками за края скамейки, ноги при этом расслаблены и скользят следом.",
+  orgTip:"Поточный способ по одному, страховка взрослого сбоку от скамейки; нагрузка на руки и плечевой пояс значительная — не повторять подряд без отдыха." },
+
+{ name:"Передвижение по скамейке сидя верхом", groups:["старшая","подготовительная"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Гимнастическая скамейка", quality:["Сила рук и плечевого пояса","Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Сидя верхом на скамейке, продвигаться вперёд, отталкиваясь руками от скамейки и слегка подпрыгивая на месте посадки.",
+  orgTip:"Поточный способ по одному; непривычное движение, требует показа перед первым выполнением." },
+
+{ name:"Запрыгивание на скамейку и спрыгивание с неё", groups:["средняя","старшая"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Гимнастическая скамейка", quality:["Прыгучесть","Координация и равновесие"], props:true, propsNote:"гимнастическая скамейка",
+  desc:"Запрыгивание на скамейку двумя ногами с места, короткая пауза для равновесия, затем спрыгивание вперёд с мягким приземлением.",
+  orgTip:"Посменный способ по одному, обязательна страховка взрослого и мат в зоне приземления." },
+
+{ name:"Прыжки через скакалку, лежащую на полу, вперёд-назад", groups:["средняя", "старшая", "подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Скакалка", quality:["Прыгучесть", "Координация и равновесие"], props:true, propsNote:"скакалка по одной на ребёнка, выложенная на полу прямой линией",
+  desc:"Стоя боком к скакалке, лежащей на полу, прыгать через неё вперёд-назад на двух ногах, не задевая. Серия 6–8 прыжков, пауза, повтор.",
+  orgTip:"Фронтальный способ, скакалки выложить на расстоянии 1,5 м друг от друга; подводящее упражнение перед прыжками с вращением." },
+
+{ name:"Вращение скакалки вперёд без прыжка", groups:["старшая", "подготовительная"], type:"ОВД", level:"base", category:"Прыжки", propCategory:"Скакалка", quality:["Согласованность движений рук и ног", "Координация и равновесие"], props:true, propsNote:"скакалка индивидуальная",
+  desc:"Стоя на месте, вращать скакалку вперёд двумя руками, не прыгая; затем вращение с шагом через скакалку. Подводящее упражнение для прыжков через скакалку.",
+  orgTip:"Фронтальный способ с достаточным пространством между детьми; проверить длину скакалки (концы доходят до подмышек)." },
+
+{ name:"Прыжки через качающуюся скакалку", groups:["старшая", "подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Скакалка", quality:["Прыгучесть", "Координация и равновесие"], props:true, propsNote:"длинная скакалка (2–3 м), двое держат",
+  desc:"Двое детей (или взрослый и ребёнок) слегка раскачивают длинную скакалку у самого пола; остальные по очереди перепрыгивают через неё на двух ногах.",
+  orgTip:"Поточный способ; скакалка качается низко и медленно, ребёнок входит и выходит по сигналу, пока не освоит ритм." },
+
+{ name:"Прыжки через скакалку с продвижением вперёд", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Скакалка", quality:["Прыгучесть", "Координация и равновесие", "Выносливость"], props:true, propsNote:"скакалка индивидуальная",
+  desc:"Вращая скакалку вперёд, пропрыгать с продвижением на 5–6 м, не сбивая ритма; повторить 2–3 раза.",
+  orgTip:"Поточный способ по 3–4 ребёнка; вводить только после уверенных прыжков через скакалку на месте." },
+
+{ name:"Прыжки через скакалку со сменой ног", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Скакалка", quality:["Прыгучесть", "Координация и равновесие", "Согласованность движений рук и ног"], props:true, propsNote:"скакалка индивидуальная",
+  desc:"Вращая скакалку, прыгать, поочерёдно меняя опорную ногу, как при беге на месте. Серия 8–10 прыжков.",
+  orgTip:"Фронтальный способ; сначала показать ритм без скакалки, затем со скакалкой." },
+
+{ name:"Серия прыжков: через шнур, в обруч, через мяч", groups:["подготовительная"], type:"ОВД", level:"advanced", category:"Прыжки", propCategory:"Полоса препятствий (смешанный инвентарь)", quality:["Прыгучесть", "Координация и равновесие", "Ловкость"], props:true, propsNote:"шнур, обруч, набивной мяч — выложить в одну линию",
+  desc:"Комбинированные прыжки без остановки: через шнур, в обруч и из обруча, через набивной мяч. Приземляться на носки мягко, на полусогнутые ноги.",
+  orgTip:"Поточный способ; расстояние между элементами 80–100 см; начинать с двух элементов, постепенно добавляя остальные." },
+
+{ name:"Бег с перешагиванием через предметы", groups:["средняя", "старшая", "подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Кегли", quality:["Быстрота", "Ловкость"], props:true, propsNote:"5–6 кубиков или набивных мячей на расстоянии 1 м",
+  desc:"Бег по прямой с перешагиванием через предметы, не задевая их; голову держать прямо, смотреть вперёд.",
+  orgTip:"Поточный способ по 2–3 ребёнка; предметы низкие и устойчивые, дистанция 8–10 м." },
+
+{ name:"Бег с преодолением препятствий: перепрыгивание и подлезание", groups:["старшая", "подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Полоса препятствий (смешанный инвентарь)", quality:["Быстрота", "Ловкость", "Выносливость"], props:true, propsNote:"шнур на стойках, дуга, невысокие кубики",
+  desc:"Бег с последовательным перепрыгиванием через шнуры, подлезанием под дугу и пробеганием между предметами по прямой дистанции 15–20 м.",
+  orgTip:"Поточный способ с интервалом, страховка у дуги; все препятствия должны быть устойчивыми и не высокими." },
+
+{ name:"Эстафетный бег с передачей предмета", groups:["старшая", "подготовительная"], type:"ОВД", level:"advanced", category:"Бег", propCategory:"Без предметов", quality:["Быстрота", "Взаимодействие в команде"], props:true, propsNote:"эстафетная палочка или кубик по числу команд",
+  desc:"Дети в командах по очереди пробегают дистанцию 10–12 м, передавая эстафетную палочку следующему участнику; выигрывает команда, быстрее закончившая эстафету.",
+  orgTip:"Командный способ; следить за точной передачей палочки, а не только за скоростью; чётко обозначить линию старта." },
+
+{ name:"Бег с остановкой по сигналу и сменой направления", groups:["старшая", "подготовительная"], type:"ОВД", level:"base", category:"Бег", propCategory:"Без предметов", quality:["Реакция на сигнал", "Быстрота"], props:false, propsNote:null,
+  desc:"Бег по залу врассыпную; по сигналу (хлопок, свисток) остановиться на месте, замереть, затем продолжать бег по следующему сигналу.",
+  orgTip:"Фронтальный способ; сигнал подавать неожиданно, но не слишком часто, чтобы не было резких остановок и столкновений." },
+
+{ name:"Полоса препятствий из трёх элементов", groups:["средняя", "старшая"], type:"ОВД", level:"base", category:"Лазание и ползание", propCategory:"Полоса препятствий (смешанный инвентарь)", quality:["Ловкость", "Координация и равновесие"], props:true, propsNote:"скамейка, дуга для подлезания, обруч или шнур",
+  desc:"Последовательное преодоление трёх препятствий: ходьба по скамейке, подлезание под дугу, перепрыгивание через шнур или прыжок из обруча в обруч.",
+  orgTip:"Поточный способ, интервал 3–4 м между детьми; показать порядок элементов до начала; страховка у скамейки." },
+
+{ name:"Полоса препятствий из пяти элементов", groups:["старшая", "подготовительная"], type:"ОВД", level:"advanced", category:"Лазание и ползание", propCategory:"Полоса препятствий (смешанный инвентарь)", quality:["Ловкость", "Выносливость", "Координация и равновесие"], props:true, propsNote:"скамейка, гимнастическая стенка или дуга, шнур, обруч, кегли",
+  desc:"Преодоление пяти препятствий подряд: ходьба по скамейке, подлезание под дугу, перепрыгивание через шнур, пролезание в обруч, бег «змейкой» между кеглями.",
+  orgTip:"Поточный способ с интервалом; делить группу на подгруппы по 4–5 детей, пока одни проходят, другие отдыхают; страховка у скамейки и дуги." }
+
+];
+
+</script>
+<script>
+// ---------- extra prop categories available even without a pre-built complex yet ----------
+const EXTRA_CATEGORY_SUGGESTIONS = ["Гимнастический мат","Флажки","Ленты","Городки"];
+
+// ---------- id assignment ----------
+items.forEach((g,i)=>{ g.id = 'b'+String(i+1).padStart(2,'0'); });
+
+// ---------- local storage layer ----------
+const LS_KEYS = { overrides:'ovd_overrides_v1', custom:'ovd_custom_v1', deleted:'ovd_deleted_v1' };
+let storageOK = true;
+
+function lsGet(key, fallback){
+  try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ storageOK = false; return fallback; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e){ storageOK = false; return false; }
+}
+
+let overrides = lsGet(LS_KEYS.overrides, {});
+let customGames = lsGet(LS_KEYS.custom, []);
+let deletedIds = lsGet(LS_KEYS.deleted, []);
+
+function getAllGames(){
+  const base = items
+    .filter(g=>!deletedIds.includes(g.id))
+    .map(g=> Object.assign({}, g, overrides[g.id]||{}));
+  const custom = customGames.filter(g=>!deletedIds.includes(g.id));
+  return base.concat(custom);
+}
+
+function persistAll(){
+  lsSet(LS_KEYS.overrides, overrides);
+  lsSet(LS_KEYS.custom, customGames);
+  lsSet(LS_KEYS.deleted, deletedIds);
+  updateStorageStatus();
+}
+
+function updateStorageStatus(){
+  const el = document.getElementById('storageStatus');
+  if(!el) return;
+  el.textContent = storageOK ? '' : 'хранилище браузера недоступно — делайте экспорт после изменений';
+}
+
+// ---------- facet state ----------
+const allGroups = GROUP_ORDER;
+const state = { search:"", groups:new Set(), categories:new Set(), propCategories:new Set(), qualities:new Set(), sort:"name" };
+
+function buildChips(containerId, values, dataAttr, onToggle, labelFn, activeSet){
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  values.forEach(v=>{
+    const chip = document.createElement('div');
+    chip.className='chip';
+    chip.textContent = labelFn ? labelFn(v) : v;
+    if(dataAttr) chip.setAttribute('data-'+dataAttr, v);
+    if(activeSet && activeSet.has(v)) chip.classList.add('active');
+    chip.addEventListener('click', ()=>{
+      chip.classList.toggle('active');
+      onToggle(v, chip.classList.contains('active'));
+      render();
+    });
+    el.appendChild(chip);
+  });
+}
+
+function refreshFacetChips(){
+  const all = getAllGames();
+  const categories = [...new Set(all.map(g=>g.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const propCats = [...new Set(all.map(g=>g.propCategory).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const qualities = [...new Set(all.flatMap(g=>g.quality))].sort((a,b)=>a.localeCompare(b,'ru'));
+
+  buildChips('f-group', allGroups, 'group', (v,on)=>{ on? state.groups.add(v): state.groups.delete(v); }, null, state.groups);
+  buildChips('f-category', categories, null, (v,on)=>{ on? state.categories.add(v): state.categories.delete(v); }, null, state.categories);
+  buildChips('f-propcat', propCats, null, (v,on)=>{ on? state.propCategories.add(v): state.propCategories.delete(v); }, null, state.propCategories);
+  buildChips('f-quality', qualities, null, (v,on)=>{ on? state.qualities.add(v): state.qualities.delete(v); }, null, state.qualities);
+
+  const catList = document.getElementById('categoryList');
+  catList.innerHTML = categories.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">`).join('');
+  const propcatList = document.getElementById('propcatList');
+  const allPropOptions = [...new Set(propCats.concat(EXTRA_CATEGORY_SUGGESTIONS))].sort((a,b)=>a.localeCompare(b,'ru'));
+  propcatList.innerHTML = allPropOptions.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">`).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input', e=>{ state.search = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById('sortSelect').addEventListener('change', e=>{ state.sort = e.target.value; render(); });
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  state.search=""; state.groups.clear(); state.categories.clear(); state.propCategories.clear(); state.qualities.clear(); state.sort="name";
+  document.getElementById('searchInput').value="";
+  document.getElementById('sortSelect').value="name";
+  refreshFacetChips();
+  render();
+});
+
+function matches(g){
+  if(state.search && !g.name.toLowerCase().includes(state.search)) return false;
+  if(state.groups.size && !g.groups.some(x=>state.groups.has(x))) return false;
+  if(state.categories.size && !state.categories.has(g.category)) return false;
+  if(state.propCategories.size && !state.propCategories.has(g.propCategory)) return false;
+  if(state.qualities.size && !g.quality.some(x=>state.qualities.has(x))) return false;
+  return true;
+}
+
+function sortGames(list){
+  const copy=[...list];
+  if(state.sort==='name') copy.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  if(state.sort==='group') copy.sort((a,b)=> GROUP_ORDER.indexOf(a.groups[0]) - GROUP_ORDER.indexOf(b.groups[0]) || a.name.localeCompare(b.name,'ru'));
+  if(state.sort==='category') copy.sort((a,b)=> (a.category||'').localeCompare(b.category||'','ru') || a.name.localeCompare(b.name,'ru'));
+  if(state.sort==='purpose') copy.sort((a,b)=> (a.quality[0]||'').localeCompare(b.quality[0]||'','ru') || a.name.localeCompare(b.name,'ru'));
+  return copy;
+}
+
+function render(){
+  const all = getAllGames();
+  const filtered = sortGames(all.filter(matches));
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  document.getElementById('countLabel').textContent = `показано ${filtered.length} из ${all.length}`;
+  const activeCount = state.groups.size + state.categories.size + state.propCategories.size + state.qualities.size;
+  document.getElementById('activeFilterCount').textContent = activeCount ? String(activeCount) : '';
+  document.getElementById('emptyMsg').style.display = filtered.length? 'none':'block';
+
+  filtered.forEach((g, i)=>{
+    const card = document.createElement('div');
+    card.className='card';
+
+    const tab = document.createElement('div');
+    tab.className = 'tab ' + g.groups[0];
+    card.appendChild(tab);
+
+    const no = document.createElement('div');
+    no.className='no';
+    no.textContent = '№ ' + String(i+1).padStart(2,'0');
+    if(g.id.startsWith('c')){
+      const b = document.createElement('span'); b.className='badge'; b.textContent='добавлено вами'; no.appendChild(b);
+    } else if(overrides[g.id]){
+      const b = document.createElement('span'); b.className='badge'; b.textContent='изменено'; no.appendChild(b);
+    }
+    card.appendChild(no);
+
+    const h3 = document.createElement('h3');
+    h3.textContent = g.name;
+    card.appendChild(h3);
+
+    const rule = document.createElement('div');
+    rule.className='rule';
+    card.appendChild(rule);
+
+    const glist = document.createElement('div');
+    glist.className='groups-list';
+    g.groups.forEach(gr=>{
+      const lab = document.createElement('span');
+      lab.className='glabel';
+      lab.style.background = GROUP_COLORS[gr] || '#8b5e3c';
+      lab.textContent = gr;
+      glist.appendChild(lab);
+    });
+    if(g.category){
+      const cat = document.createElement('span');
+      cat.className='glabel';
+      cat.style.background = '#8b5e3c';
+      cat.textContent = g.category;
+      glist.appendChild(cat);
+    }
+    if(g.propCategory){
+      const pc = document.createElement('span');
+      pc.className='glabel';
+      pc.style.background = '#6b6154';
+      pc.textContent = g.propCategory;
+      glist.appendChild(pc);
+    }
+    {
+      const lv = document.createElement('span');
+      lv.className='glabel';
+      const adv = (g.level==='advanced');
+      lv.style.background = adv ? '#a4453a' : '#5d7d4f';
+      lv.textContent = adv ? 'усложнённое' : 'базовое';
+      glist.appendChild(lv);
+    }
+    card.appendChild(glist);
+
+    const qwrap = document.createElement('div');
+    qwrap.className='qtags';
+    g.quality.forEach(q=>{
+      const t=document.createElement('span');
+      t.className='qtag';
+      t.textContent=q;
+      qwrap.appendChild(t);
+    });
+    card.appendChild(qwrap);
+
+    if(g.propsNote){
+      const meta = document.createElement('p');
+      meta.className='meta-line';
+      meta.innerHTML = `<b>Инвентарь:</b> ${g.propsNote}`;
+      card.appendChild(meta);
+    }
+
+    const details = document.createElement('details');
+    details.className='desc';
+    const summary = document.createElement('summary');
+    summary.textContent = g.exercises ? 'Комплекс упражнений (' + g.exercises.length + ')' : 'Техника выполнения';
+    details.appendChild(summary);
+
+    if(g.exercises && g.exercises.length){
+      const ol = document.createElement('ol');
+      ol.style.margin = '8px 0 0';
+      ol.style.paddingLeft = '20px';
+      g.exercises.forEach(ex=>{
+        const li = document.createElement('li');
+        li.style.marginBottom = '8px';
+        li.style.fontSize = '13.5px';
+        li.style.lineHeight = '1.5';
+        const strong = document.createElement('strong');
+        strong.textContent = ex.title + '. ';
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(ex.text));
+        ol.appendChild(li);
+      });
+      details.appendChild(ol);
+    } else {
+      const p = document.createElement('p');
+      p.textContent = g.desc || '';
+      details.appendChild(p);
+    }
+    if(g.orgTip){
+      const rblock = document.createElement('div');
+      rblock.className='rhyme';
+      const rlabel = document.createElement('span');
+      rlabel.className='rlabel';
+      rlabel.textContent = 'Совет по организации:';
+      const rtext = document.createElement('div');
+      rtext.className='rtext';
+      rtext.style.fontStyle = 'normal';
+      rtext.textContent = g.orgTip;
+      rblock.appendChild(rlabel);
+      rblock.appendChild(rtext);
+      details.appendChild(rblock);
+    }
+    card.appendChild(details);
+
+    const actions = document.createElement('div');
+    actions.className='card-actions';
+    const editBtn = document.createElement('button');
+    editBtn.type='button'; editBtn.textContent='Изменить';
+    editBtn.addEventListener('click', ()=> openForm(g));
+    actions.appendChild(editBtn);
+    const delBtn = document.createElement('button');
+    delBtn.type='button'; delBtn.textContent='Удалить'; delBtn.className='danger';
+    delBtn.addEventListener('click', ()=>{
+      if(confirm(`Удалить «${g.name}»?`)){
+        deletedIds.push(g.id);
+        persistAll();
+        refreshFacetChips();
+        render();
+      }
+    });
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+
+    grid.appendChild(card);
+  });
+}
+
+// ---------- modal form ----------
+const overlay = document.getElementById('modalOverlay');
+const formEl = document.getElementById('gameForm');
+let editingId = null;
+let formQuality = [];
+
+function fillGroupCheckboxes(selected){
+  const wrap = document.getElementById('fGroups');
+  wrap.innerHTML='';
+  GROUP_ORDER.forEach(gr=>{
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type='checkbox'; cb.value=gr; cb.checked = selected.includes(gr);
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(' '+gr));
+    wrap.appendChild(label);
+  });
+}
+
+function renderTagPills(pillsId, values, onRemove){
+  const wrap = document.getElementById(pillsId);
+  wrap.innerHTML='';
+  values.forEach(v=>{
+    const pill = document.createElement('span');
+    pill.className='pill';
+    pill.textContent = v;
+    const rm = document.createElement('button');
+    rm.type='button'; rm.textContent='×';
+    rm.addEventListener('click', ()=>{ onRemove(v); });
+    pill.appendChild(rm);
+    wrap.appendChild(pill);
+  });
+}
+
+function renderTagSuggestions(suggestId, all, current, onAdd){
+  const wrap = document.getElementById(suggestId);
+  wrap.innerHTML='';
+  all.filter(v=>!current.includes(v)).forEach(v=>{
+    const s = document.createElement('span');
+    s.textContent = '+ ' + v;
+    s.addEventListener('click', ()=> onAdd(v));
+    wrap.appendChild(s);
+  });
+}
+
+function refreshQualityUI(){
+  const all = [...new Set(getAllGames().flatMap(g=>g.quality))].sort((a,b)=>a.localeCompare(b,'ru'));
+  renderTagPills('qualityPills', formQuality, v=>{ formQuality = formQuality.filter(x=>x!==v); refreshQualityUI(); });
+  renderTagSuggestions('qualitySuggest', all, formQuality, v=>{ formQuality.push(v); refreshQualityUI(); });
+}
+
+document.getElementById('qualityAddBtn').addEventListener('click', ()=>{
+  const inp = document.getElementById('qualityInput');
+  const v = inp.value.trim();
+  if(v && !formQuality.includes(v)){ formQuality.push(v); inp.value=''; refreshQualityUI(); }
+});
+document.getElementById('qualityInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); document.getElementById('qualityAddBtn').click(); }
+});
+
+document.getElementById('fProps').addEventListener('change', e=>{
+  document.getElementById('propsNoteField').style.display = e.target.checked ? 'block' : 'none';
+});
+
+function openForm(game){
+  editingId = game ? game.id : null;
+  document.getElementById('modalTitle').textContent = game ? 'Изменить запись' : 'Новая запись';
+  document.getElementById('fName').value = game ? game.name : '';
+  fillGroupCheckboxes(game ? game.groups : []);
+  document.getElementById('fCategory').value = game ? (game.category||'') : '';
+  document.getElementById('fPropCat').value = game ? (game.propCategory||'') : '';
+  formQuality = game ? [...game.quality] : [];
+  refreshQualityUI();
+  document.getElementById('fProps').checked = game ? !!game.props : false;
+  document.getElementById('propsNoteField').style.display = (game && game.props) ? 'block' : 'none';
+  document.getElementById('fPropsNote').value = (game && game.propsNote) ? game.propsNote : '';
+  // for editing a structured complex, flatten exercises into the plain-text textarea for editing;
+  // saving will overwrite it as plain desc (structured per-exercise editing isn't available in the form)
+  if(game && game.exercises && game.exercises.length){
+    document.getElementById('fDesc').value = game.exercises.map((ex,idx)=> (idx+1)+'. '+ex.title+' — '+ex.text).join('\n');
+  } else {
+    document.getElementById('fDesc').value = game ? (game.desc||'') : '';
+  }
+  document.getElementById('fOrgTip').value = (game && game.orgTip) ? game.orgTip : '';
+  document.getElementById('fLevel').value = (game && game.level==='advanced') ? 'advanced' : 'base';
+  document.getElementById('deleteGameBtn').style.display = game ? 'inline' : 'none';
+  overlay.classList.add('open');
+  document.getElementById('fName').focus();
+}
+function closeForm(){
+  overlay.classList.remove('open');
+  editingId = null;
+}
+
+document.getElementById('addGameBtn').addEventListener('click', ()=> openForm(null));
+document.getElementById('cancelFormBtn').addEventListener('click', closeForm);
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeForm(); });
+
+document.getElementById('deleteGameBtn').addEventListener('click', ()=>{
+  if(!editingId) return;
+  if(confirm('Удалить эту запись из картотеки?')){
+    deletedIds.push(editingId);
+    persistAll();
+    refreshFacetChips();
+    render();
+    closeForm();
+  }
+});
+
+formEl.addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('fName').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+  if(!name || !desc){ return; }
+  const groups = [...document.querySelectorAll('#fGroups input:checked')].map(cb=>cb.value);
+  const props = document.getElementById('fProps').checked;
+  const type = 'ОРУ';
+  const fields = {
+    name,
+    type,
+    groups: groups.length? groups : [GROUP_ORDER[0]],
+    category: document.getElementById('fCategory').value.trim() || 'Без категории',
+    propCategory: document.getElementById('fPropCat').value.trim() || 'Без предметов',
+    quality: formQuality.length? formQuality : ['Без указания'],
+    props,
+    propsNote: props ? (document.getElementById('fPropsNote').value.trim() || null) : null,
+    desc,
+    orgTip: document.getElementById('fOrgTip').value.trim() || null,
+    level: document.getElementById('fLevel').value === 'advanced' ? 'advanced' : 'base',
+    exercises: null
+  };
+
+  if(editingId){
+    if(editingId.startsWith('c')){
+      const idx = customGames.findIndex(g=>g.id===editingId);
+      if(idx>-1) customGames[idx] = Object.assign({id:editingId}, fields);
+    } else {
+      overrides[editingId] = fields;
+    }
+  } else {
+    const newId = 'c' + Date.now();
+    customGames.push(Object.assign({id:newId}, fields));
+  }
+
+  persistAll();
+  refreshFacetChips();
+  render();
+  closeForm();
+});
+
+// ---------- export / import ----------
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  const payload = { overrides, customGames, deletedIds, exportedAt: new Date().toISOString() };
+  const json = JSON.stringify(payload, null, 2);
+  let handled = false;
+  try{
+    if(window.claude && typeof window.claude.use === 'function'){
+      const downloads = await window.claude.use('downloads');
+      if(downloads){
+        await downloads.save({ filename: 'oruovd-backup.json', data: json });
+        handled = true;
+      }
+    }
+  }catch(err){ /* fall through */ }
+  if(!handled){
+    const blob = new Blob([json], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'oruovd-backup.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  document.getElementById('importFile').click();
+});
+document.getElementById('importFile').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!confirm('Заменить текущие изменения содержимым файла резервной копии?')) return;
+      overrides = data.overrides || {};
+      customGames = data.customGames || [];
+      deletedIds = data.deletedIds || [];
+      persistAll();
+      refreshFacetChips();
+      render();
+    }catch(err){
+      alert('Не удалось прочитать файл — проверьте, что это резервная копия картотеки (.json).');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ---------- init ----------
+updateStorageStatus();
+refreshFacetChips();
+render();
+</script>
+
+</body>
+</html>
